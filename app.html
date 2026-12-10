@@ -1,0 +1,267 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Penalty Shootout Challenge</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            font-family: Arial, sans-serif;
+            background-color: #F7F3EC;
+            color: #292622;
+            text-align: center;
+        }
+
+        .game {
+            max-width: 650px;
+            margin: 20px auto;
+            padding: 30px;
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            color: #766657;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #766657;
+            margin-bottom: 25px;
+        }
+
+        .scoreboard {
+            display: flex;
+            justify-content: space-around;
+            background: #F7F3EC;
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .score-number {
+            font-size: 28px;
+            font-weight: bold;
+            color: #766657;
+        }
+
+        .field {
+            background: #78936C;
+            padding: 25px 15px;
+            border-radius: 15px;
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        .goal {
+            border: 5px solid white;
+            border-bottom: none;
+            width: 85%;
+            max-width: 400px;
+            height: 125px;
+            margin: 15px auto;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background: rgba(255,255,255,0.12);
+        }
+
+        .goalie {
+            font-size: 38px;
+        }
+
+        .directions {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        button {
+            background: #766657;
+            color: white;
+            border: none;
+            padding: 13px 22px;
+            border-radius: 9px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #B9A58D;
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            background: #aaa;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        #message {
+            min-height: 55px;
+            font-size: 19px;
+            font-weight: bold;
+            color: #766657;
+            margin: 20px 0;
+        }
+
+        #restart {
+            display: none;
+            background: #78936C;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #766657;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="game">
+        <h1>⚽ Penalty Shootout</h1>
+        <p class="subtitle">Can you beat the goalkeeper?</p>
+
+        <div class="scoreboard">
+            <div>
+                <div class="score-number" id="score">0</div>
+                <div>Goals</div>
+            </div>
+
+            <div>
+                <div class="score-number" id="shots">0/5</div>
+                <div>Shots Taken</div>
+            </div>
+        </div>
+
+        <div class="field">
+            <h2>Choose Where to Shoot!</h2>
+
+            <div class="goal">
+                <span>🥅</span>
+                <span class="goalie" id="goalie">🧤</span>
+                <span>🥅</span>
+            </div>
+
+            <p id="goalieText">The goalkeeper is ready!</p>
+        </div>
+
+        <h3>Where do you want to kick?</h3>
+
+        <div class="directions">
+            <button onclick="takeShot('Left')">⬅ Left</button>
+            <button onclick="takeShot('Center')">⬆ Center</button>
+            <button onclick="takeShot('Right')">Right ➡</button>
+        </div>
+
+        <div id="message">Choose a direction to take your first shot!</div>
+
+        <button id="restart" onclick="restartGame()">
+            Play Again
+        </button>
+
+        <a class="back-link" href="scratch.html">
+            ← Back to My Soccer Page
+        </a>
+    </div>
+
+    <script>
+        let score = 0;
+        let shots = 0;
+        const directions = ["Left", "Center", "Right"];
+
+        function takeShot(playerChoice) {
+            if (shots >= 5) return;
+
+            const goalieChoice =
+                directions[Math.floor(Math.random() * 3)];
+
+            shots++;
+
+            document.getElementById("goalie").textContent = "🧤";
+            document.getElementById("goalieText").textContent =
+                "Goalkeeper dives " + goalieChoice + "!";
+
+            if (playerChoice === goalieChoice) {
+                document.getElementById("message").textContent =
+                    "SAVED! The goalkeeper guessed correctly!";
+            } else {
+                score++;
+                document.getElementById("message").textContent =
+                    "GOAL! You scored! ⚽";
+            }
+
+            document.getElementById("score").textContent = score;
+            document.getElementById("shots").textContent =
+                shots + "/5";
+
+            if (shots === 5) {
+                endGame();
+            }
+        }
+
+        function endGame() {
+            const message = document.getElementById("message");
+
+            if (score === 5) {
+                message.textContent =
+                    "PERFECT GAME! You scored all 5 goals! 🏆";
+            } else if (score >= 3) {
+                message.textContent =
+                    "Great job! You scored " + score + " out of 5!";
+            } else {
+                message.textContent =
+                    "Good effort! You scored " + score +
+                    " out of 5. Try again!";
+            }
+
+            document.querySelectorAll(".directions button")
+                .forEach(button => button.disabled = true);
+
+            document.getElementById("restart").style.display =
+                "inline-block";
+        }
+
+        function restartGame() {
+            score = 0;
+            shots = 0;
+
+            document.getElementById("score").textContent = "0";
+            document.getElementById("shots").textContent = "0/5";
+            document.getElementById("message").textContent =
+                "Choose a direction to take your first shot!";
+            document.getElementById("goalieText").textContent =
+                "The goalkeeper is ready!";
+            document.getElementById("goalie").textContent = "🧤";
+
+            document.querySelectorAll(".directions button")
+                .forEach(button => button.disabled = false);
+
+            document.getElementById("restart").style.display =
+                "none";
+        }
+    </script>
+
+</body>
+</html>
+
